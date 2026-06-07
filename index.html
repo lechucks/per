@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests PER · Exámenes oficiales Catalunya</title>
+<style>
+:root{
+  --bg:#0e1b2a; --panel:#13263b; --panel2:#1b3450; --line:#27435f;
+  --txt:#eaf2fb; --muted:#9fb6cd; --accent:#2e9bff; --accent2:#1b6fd0;
+  --ok:#27c08a; --okbg:#10362c; --bad:#ff5d6c; --badbg:#3a151b; --warn:#f5c451;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:linear-gradient(160deg,#0b1726,#0e1b2a 40%,#0c1a2b);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--accent)}
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+header.top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:grid;place-items:center;font-size:22px;flex:0 0 auto}
+header.top h1{font-size:19px;margin:0;line-height:1.15}
+header.top p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.stats{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;flex:1;min-width:120px}
+.stat b{display:block;font-size:22px}
+.stat span{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:8px;margin:0 0 16px}
+.tab{flex:1;padding:11px;text-align:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;cursor:pointer;
+  transition:.12s;display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--accent);transform:translateY(-2px);background:var(--panel2)}
+.card .t{font-weight:650;font-size:15px}
+.card .meta{color:var(--muted);font-size:12.5px}
+.card .bar{height:6px;border-radius:6px;background:#0c1a2a;overflow:hidden;margin-top:4px}
+.card .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#3fe0a0)}
+.yeargroup{margin-bottom:20px}
+.yeargroup h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.examrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:11px;padding:12px 18px;font-size:15px;font-weight:650;cursor:pointer}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:9px}
+.hidden{display:none!important}
+/* overlay/config */
+.overlay{position:fixed;inset:0;background:rgba(5,12,20,.72);display:grid;place-items:center;padding:18px;z-index:50}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:430px;width:100%}
+.modal h2{margin:0 0 4px;font-size:18px}
+.modal .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.optrow{margin:14px 0}
+.optrow label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:600}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.modal .actions{display:flex;gap:10px;margin-top:22px}
+.modal .actions .btn{flex:1}
+/* quiz */
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.qhead .pill{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:13px;font-weight:600}
+.qhead .pill.topic{color:var(--accent)}
+.qhead .grow{flex:1}
+.progress{height:7px;background:#0c1a2a;border-radius:6px;overflow:hidden;margin-bottom:16px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#5fc0ff);transition:width .25s}
+.qcard{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px}
+.qcard img{width:100%;display:block;border-radius:6px}
+.answers{display:grid;gap:9px}
+.ans{display:flex;align-items:center;gap:12px;padding:13px 15px;background:var(--panel);border:1.5px solid var(--line);
+  border-radius:12px;cursor:pointer;font-size:16px;font-weight:600;transition:.1s}
+.ans:hover{border-color:var(--accent)}
+.ans .k{width:30px;height:30px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:15px;flex:0 0 auto}
+.ans.correct{background:var(--okbg);border-color:var(--ok);color:#bafbe2}
+.ans.correct .k{background:var(--ok);color:#04241a}
+.ans.wrong{background:var(--badbg);border-color:var(--bad);color:#ffd2d7}
+.ans.wrong .k{background:var(--bad);color:#3a0d11}
+.ans.disabled{cursor:default;opacity:.85}
+.feedback{margin:14px 0;padding:12px 15px;border-radius:12px;font-size:14.5px;font-weight:600}
+.feedback.ok{background:var(--okbg);color:#bafbe2;border:1px solid var(--ok)}
+.feedback.bad{background:var(--badbg);color:#ffd2d7;border:1px solid var(--bad)}
+.resbanner{background:#13263b;border:1px solid var(--warn);border-radius:12px;padding:11px 14px;font-size:13px;margin-bottom:14px;color:#ffe6ac}
+.resbanner a{color:var(--warn);font-weight:700;text-decoration:none}
+.navbtns{display:flex;gap:10px;margin-top:6px}
+.navbtns .btn{flex:1}
+/* results */
+.scorebig{text-align:center;padding:14px 0}
+.scorebig .n{font-size:54px;font-weight:800;line-height:1}
+.scorebig .lbl{color:var(--muted);margin-top:6px}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;margin:6px auto 4px;
+  background:conic-gradient(var(--rc,var(--ok)) calc(var(--p)*1%), #0c1a2a 0);display:grid;place-items:center}
+.ring > div{width:120px;height:120px;border-radius:50%;background:var(--bg);display:grid;place-items:center;flex-direction:column}
+.ring .n{font-size:34px;font-weight:800}
+.ring .s{font-size:12px;color:var(--muted)}
+.breakdown{margin:18px 0}
+.brow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.brow .bt{flex:1}
+.brow .bb{width:90px;height:7px;background:#0c1a2a;border-radius:5px;overflow:hidden}
+.brow .bb>i{display:block;height:100%}
+.muted{color:var(--muted)}
+.footnote{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.5}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+@media(max-width:560px){header.top h1{font-size:17px}.ans{font-size:15px}.wrap{padding:14px 12px 50px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <div id="home">
+    <header class="top">
+      <div class="logo">⚓</div>
+      <div>
+        <h1>Tests PER</h1>
+        <p>Exámenes oficiales · Escola de Capacitació Nauticopesquera de Catalunya</p>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><b id="stQ">0</b><span>preguntas</span></div>
+      <div class="stat"><b id="stE">0</b><span>exámenes (2024–2026)</span></div>
+      <div class="stat"><b id="stDone">0</b><span>respondidas (tú)</span></div>
+      <div class="stat"><b id="stAcc">–</b><span>aciertos</span></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-view="tema" onclick="setView('tema')">📚 Por tema</div>
+      <div class="tab" data-view="examen" onclick="setView('examen')">📝 Por examen</div>
+    </div>
+
+    <div id="view-tema"></div>
+    <div id="view-examen" class="hidden"></div>
+
+    <p class="footnote">
+      Modo <b>Estudio</b>: corrige al instante. Modo <b>Examen</b>: corrige al final, como el examen real (45 preguntas, máx. 5 fallos en RIPA, máx. 2 en Balizamiento y Carta).<br>
+      Las preguntas de Carta de navegación usan la carta y el anuario de mareas — aparecen enlazados durante el test. Tu progreso se guarda en este navegador.
+    </p>
+    <p class="footnote"><button class="btn ghost sm" onclick="resetStats()">Borrar mi progreso</button></p>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden">
+    <div class="qhead">
+      <button class="btn ghost sm" onclick="quitQuiz()">← Salir</button>
+      <span class="pill topic" id="qTopic"></span>
+      <span class="grow"></span>
+      <span class="pill" id="qCounter"></span>
+      <span class="pill" id="qScore"></span>
+    </div>
+    <div class="progress"><i id="qProg" style="width:0%"></i></div>
+    <div id="cartaBanner" class="resbanner hidden">
+      🧭 Esta pregunta requiere la <a href="recursos/carta_nautica.jpg" target="_blank">carta náutica</a>
+      y el <a href="recursos/anuario_mareas.pdf" target="_blank">anuario de mareas</a>.
+    </div>
+    <div class="qcard"><img id="qImg" alt="Pregunta"></div>
+    <div class="answers" id="qAnswers"></div>
+    <div id="qFeedback"></div>
+    <div class="navbtns">
+      <button class="btn" id="qNext" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="hidden">
+    <header class="top">
+      <div class="logo">🏁</div><div><h1>Resultado</h1><p id="resName" class="muted"></p></div>
+    </header>
+    <div class="ring" id="resRing"><div><span class="n" id="resPct">0%</span><span class="s" id="resFrac"></span></div></div>
+    <div class="scorebig"><div class="lbl" id="resVerdict"></div></div>
+    <div class="breakdown" id="resBreakdown"></div>
+    <div class="navbtns">
+      <button class="btn ghost" id="resReview" onclick="reviewWrong()">Repasar fallos</button>
+      <button class="btn" onclick="goHome()">Volver al inicio</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- CONFIG MODAL -->
+<div id="cfg" class="overlay hidden">
+  <div class="modal">
+    <h2 id="cfgTitle">Configurar test</h2>
+    <p class="sub" id="cfgSub"></p>
+    <div class="optrow" id="cfgCountRow">
+      <label>Número de preguntas</label>
+      <div class="chips" id="cfgCount"></div>
+    </div>
+    <div class="optrow">
+      <label>Modo</label>
+      <div class="chips">
+        <div class="chip active" data-mode="estudio" onclick="pickMode('estudio')">Estudio (corrige al instante)</div>
+        <div class="chip" data-mode="examen" onclick="pickMode('examen')">Examen (corrige al final)</div>
+      </div>
+    </div>
+    <div class="optrow">
+      <label>Orden</label>
+      <div class="chips">
+        <div class="chip active" data-shuf="1" onclick="pickShuf(1)">Aleatorio</div>
+        <div class="chip" data-shuf="0" onclick="pickShuf(0)">Orden del examen</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" onclick="closeCfg()">Cancelar</button>
+      <button class="btn" onclick="startConfigured()">Empezar ▶</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.PER_DATA || {exams:[],topics:[]};
+const ALL = [];
+D.exams.forEach(e=>e.questions.forEach(q=>ALL.push(Object.assign({examId:e.id,examName:e.name,date:e.date,type:e.type},q))));
+const LETTERS=['a','b','c','d'];
+
+/* ---------- persistent stats ---------- */
+const SKEY='per_stats_v1';
+function loadStats(){try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){return {}}}
+function saveStats(s){try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}}
+let STATS=loadStats();
+function qkey(q){return q.examId+'_'+q.num}
+function recordAnswer(q,ok){
+  const k=qkey(q); const s=STATS[k]||{c:0,w:0};
+  if(ok)s.c++;else s.w++; STATS[k]=s; saveStats(STATS);
+}
+
+/* ---------- home rendering ---------- */
+function renderHome(){
+  document.getElementById('stQ').textContent=ALL.length;
+  document.getElementById('stE').textContent=D.exams.length;
+  let done=0,corr=0,tot=0;
+  Object.values(STATS).forEach(s=>{const n=s.c+s.w;if(n){done++;corr+=s.c;tot+=n;}});
+  document.getElementById('stDone').textContent=done;
+  document.getElementById('stAcc').textContent=tot?Math.round(corr/tot*100)+'%':'–';
+
+  // topics
+  const counts={};
+  ALL.forEach(q=>counts[q.topic]=(counts[q.topic]||0)+1);
+  const tv=document.getElementById('view-tema');
+  tv.innerHTML='<div class="grid">'+
+    '<div class="card" onclick="openCfg(\'mix\')" style="border-color:var(--accent)"><div class="t">🎲 Test mezclado</div><div class="meta">Preguntas de todos los temas</div></div>'+
+    D.topics.map(t=>{
+      const n=counts[t]||0;
+      // mastery
+      let c=0,w=0; ALL.filter(q=>q.topic===t).forEach(q=>{const s=STATS[qkey(q)];if(s){c+=s.c;w+=s.w;}});
+      const m=(c+w)?Math.round(c/(c+w)*100):0;
+      return `<div class="card" onclick="openCfg('tema','${esc(t)}')">
+        <div class="t">${t}</div>
+        <div class="meta">${n} preguntas${(c+w)?` · ${m}% aciertos`:''}</div>
+        <div class="bar"><i style="width:${m}%"></i></div></div>`;
+    }).join('')+'</div>';
+
+  // exams grouped by year
+  const ev=document.getElementById('view-examen');
+  const byYear={};
+  D.exams.forEach(e=>{const y=e.date.slice(0,4);(byYear[y]=byYear[y]||[]).push(e);});
+  ev.innerHTML=Object.keys(byYear).sort().reverse().map(y=>
+    `<div class="yeargroup"><h3>${y} · ${byYear[y].length} exámenes</h3><div class="examrow">`+
+    byYear[y].map(e=>`<div class="card" onclick="openCfg('examen','${e.id}')">
+        <div class="t">${e.date.slice(5).replace('.','/')} · T${e.turno}</div>
+        <div class="meta">${e.type} · ${e.questions.length} preg.</div></div>`).join('')+
+    '</div></div>').join('');
+}
+function esc(s){return String(s).replace(/'/g,"\\'")}
+function setView(v){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  document.getElementById('view-tema').classList.toggle('hidden',v!=='tema');
+  document.getElementById('view-examen').classList.toggle('hidden',v!=='examen');
+}
+
+/* ---------- config modal ---------- */
+let cfg={kind:null,arg:null,count:20,mode:'estudio',shuf:1,pool:[]};
+function openCfg(kind,arg){
+  cfg.kind=kind;cfg.arg=arg;cfg.mode='estudio';cfg.shuf=1;
+  let pool, title, sub;
+  if(kind==='tema'){pool=ALL.filter(q=>q.topic===arg);title=arg;sub=pool.length+' preguntas de este tema en todos los exámenes';}
+  else if(kind==='mix'){pool=ALL.slice();title='Test mezclado';sub='Preguntas de todos los temas y exámenes';}
+  else {const e=D.exams.find(x=>x.id===arg);pool=ALL.filter(q=>q.examId===arg);title=e.name;sub='Examen completo · '+pool.length+' preguntas';}
+  cfg.pool=pool;
+  document.getElementById('cfgTitle').textContent=title;
+  document.getElementById('cfgSub').textContent=sub;
+  // count chips
+  const opts=[10,20,30,45,100].filter(n=>n<pool.length);
+  opts.push(pool.length);
+  cfg.count=Math.min(20,pool.length);
+  if(kind==='examen'){cfg.count=pool.length;cfg.shuf=0;cfg.mode='examen';}
+  document.getElementById('cfgCount').innerHTML=[...new Set(opts)].map(n=>
+    `<div class="chip ${n===cfg.count?'active':''}" data-count="${n}" onclick="pickCount(${n})">${n===pool.length?'Todas ('+n+')':n}</div>`).join('');
+  document.querySelectorAll('[data-mode]').forEach(c=>c.classList.toggle('active',c.dataset.mode===cfg.mode));
+  document.querySelectorAll('[data-shuf]').forEach(c=>c.classList.toggle('active',(+c.dataset.shuf)===cfg.shuf));
+  document.getElementById('cfgCountRow').style.display = kind==='examen'?'none':'block';
+  document.getElementById('cfg').classList.remove('hidden');
+}
+function closeCfg(){document.getElementById('cfg').classList.add('hidden');}
+function pickCount(n){cfg.count=n;document.querySelectorAll('[data-count]').forEach(c=>c.classList.toggle('active',+c.dataset.count===n));}
+function pickMode(m){cfg.mode=m;document.querySelectorAll('[data-mode]').forEach(c=>c.classList.toggle('active',c.dataset.mode===m));}
+function pickShuf(s){cfg.shuf=s;document.querySelectorAll('[data-shuf]').forEach(c=>c.classList.toggle('active',+c.dataset.shuf===s));}
+
+/* ---------- quiz engine ---------- */
+let Q={list:[],i:0,score:0,mode:'estudio',answers:[],name:''};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startConfigured(){
+  let list=cfg.pool.slice();
+  if(cfg.shuf)shuffle(list);
+  if(cfg.kind!=='examen')list=list.slice(0,cfg.count);
+  closeCfg();
+  startQuiz(list,cfg.mode,document.getElementById('cfgTitle').textContent);
+}
+function startQuiz(list,mode,name){
+  Q={list,i:0,score:0,mode,answers:new Array(list.length).fill(null),name};
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  window.scrollTo(0,0);
+  showQuestion();
+}
+function showQuestion(){
+  const q=Q.list[Q.i];
+  document.getElementById('qTopic').textContent=q.topic;
+  document.getElementById('qCounter').textContent=`Pregunta ${Q.i+1} / ${Q.list.length}`;
+  document.getElementById('qScore').textContent=`✓ ${Q.score}`;
+  document.getElementById('qProg').style.width=((Q.i)/Q.list.length*100)+'%';
+  document.getElementById('qImg').src='img/'+q.img;
+  document.getElementById('cartaBanner').classList.toggle('hidden', !/Carta/.test(q.topic));
+  const prev=Q.answers[Q.i];
+  const ansEl=document.getElementById('qAnswers');
+  ansEl.innerHTML=LETTERS.map(l=>`<div class="ans" data-l="${l}" onclick="choose('${l}')"><div class="k">${l}</div><div>Opción ${l.toUpperCase()}</div></div>`).join('');
+  document.getElementById('qFeedback').innerHTML='';
+  const nextBtn=document.getElementById('qNext');
+  nextBtn.textContent = Q.i===Q.list.length-1 ? 'Ver resultado 🏁' : 'Siguiente →';
+  if(prev){ // already answered (review/back)
+    applyChoiceUI(prev.pick,q.answer,true);
+  } else {
+    nextBtn.style.visibility = (Q.mode==='examen')?'visible':'hidden';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function choose(l){
+  if(Q.answers[Q.i])return; // locked
+  const q=Q.list[Q.i];
+  const ok=(l===q.answer);
+  Q.answers[Q.i]={pick:l,ok};
+  if(ok)Q.score++;
+  recordAnswer(q,ok);
+  document.getElementById('qScore').textContent=`✓ ${Q.score}`;
+  applyChoiceUI(l,q.answer,Q.mode==='estudio');
+  document.getElementById('qNext').style.visibility='visible';
+  if(Q.mode==='examen'){ // auto-advance feel: just enable next, no reveal
+    // brief lock highlight on picked only
+  }
+}
+function applyChoiceUI(pick,correct,reveal){
+  document.querySelectorAll('#qAnswers .ans').forEach(a=>{
+    a.classList.add('disabled');
+    const l=a.dataset.l;
+    if(reveal){
+      if(l===correct)a.classList.add('correct');
+      if(l===pick && pick!==correct)a.classList.add('wrong');
+    } else {
+      if(l===pick)a.classList.add(pick===correct?'correct':'wrong');
+    }
+  });
+  if(reveal){
+    const ok=pick===correct;
+    document.getElementById('qFeedback').innerHTML=
+      `<div class="feedback ${ok?'ok':'bad'}">${ok?'✓ ¡Correcta!':'✗ Incorrecta. La respuesta correcta es la '+correct.toUpperCase()+'.'}</div>`;
+  }
+}
+function nextQuestion(){
+  if(!Q.answers[Q.i] && Q.mode==='estudio')return; // must answer in study mode
+  if(Q.i<Q.list.length-1){Q.i++;showQuestion();}
+  else finishQuiz();
+}
+function finishQuiz(){
+  // ensure unanswered counted
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+  const total=Q.list.length;
+  const correct=Q.answers.filter(a=>a&&a.ok).length;
+  const pct=Math.round(correct/total*100);
+  document.getElementById('resName').textContent=Q.name+' · '+(Q.mode==='examen'?'modo examen':'modo estudio');
+  document.getElementById('resPct').textContent=pct+'%';
+  document.getElementById('resFrac').textContent=correct+' / '+total;
+  const ring=document.getElementById('resRing');
+  ring.style.setProperty('--p',pct);
+  ring.style.setProperty('--rc', pct>=80?'var(--ok)':pct>=50?'var(--warn)':'var(--bad)');
+  let verdict;
+  if(pct>=90)verdict='¡Excelente! Listo para el examen.';
+  else if(pct>=80)verdict='Aprobado holgado. Buen nivel.';
+  else if(pct>=70)verdict='Aprobarías, pero repasa tus fallos.';
+  else if(pct>=50)verdict='Justo. Conviene repasar más.';
+  else verdict='A seguir estudiando. ¡Tú puedes!';
+  document.getElementById('resVerdict').textContent=verdict;
+  // breakdown by topic
+  const bt={};
+  Q.list.forEach((q,idx)=>{const a=Q.answers[idx];const t=q.topic;bt[t]=bt[t]||{c:0,n:0};bt[t].n++;if(a&&a.ok)bt[t].c++;});
+  document.getElementById('resBreakdown').innerHTML='<div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Por tema</div>'+
+    Object.keys(bt).map(t=>{const o=bt[t];const p=Math.round(o.c/o.n*100);
+      const col=p>=80?'var(--ok)':p>=50?'var(--warn)':'var(--bad)';
+      return `<div class="brow"><div class="bt">${t}</div><div class="muted">${o.c}/${o.n}</div><div class="bb"><i style="width:${p}%;background:${col}"></i></div></div>`;}).join('');
+  const wrong=Q.list.filter((q,idx)=>!(Q.answers[idx]&&Q.answers[idx].ok));
+  document.getElementById('resReview').style.display = wrong.length?'block':'none';
+  Q._wrong=wrong;
+  window.scrollTo(0,0);
+}
+function reviewWrong(){ if(Q._wrong&&Q._wrong.length) startQuiz(Q._wrong.slice(),'estudio','Repaso de fallos'); }
+function quitQuiz(){ if(confirm('¿Salir del test? Se perderá el progreso de esta sesión.')) goHome(); }
+function goHome(){
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  renderHome();window.scrollTo(0,0);
+}
+function resetStats(){ if(confirm('¿Borrar todo tu progreso guardado en este navegador?')){STATS={};saveStats(STATS);renderHome();} }
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('quiz').classList.contains('hidden'))return;
+  if(['a','b','c','d'].includes(e.key.toLowerCase()))choose(e.key.toLowerCase());
+  if(e.key==='Enter'||e.key===' '){const b=document.getElementById('qNext');if(b.style.visibility!=='hidden'){e.preventDefault();nextQuestion();}}
+});
+
+renderHome();
+</script>
+</body>
+</html>
